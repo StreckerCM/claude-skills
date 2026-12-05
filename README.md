@@ -172,6 +172,35 @@ overlapping work never runs concurrently, the Reviewer carries standing
 duplicate-detection criteria, and the Consolidator runs after parallel fixes to
 merge anything that slipped through.
 
+### print-check
+
+Checks 3D-printable parts (STL, 3MF, OBJ) for FDM printing problems and
+writes an HTML report with a 3D view, zoomed layer previews, and a numbered
+list of findings. It slices each part into layers and checks every layer
+against the one below, the way a slicer sees it:
+
+| Check | Catches |
+|---|---|
+| Support | Floating islands, cantilevers and mid-air ledges, and bridges with their span |
+| Thin walls | Features narrower than the minimum wall, measured at their thinnest neck |
+| Thin floors | Horizontal skins with too few solid layers |
+| Mesh | Holes, flipped faces and other non-solid meshes |
+| OrcaSlicer | When installed: slices each part with your own presets and reports its warnings, time and filament |
+
+The two halves catch different things. In testing, Orca sliced a 0.26 mm wall
+without a warning; that wall broke when printed, and the layer check fails it.
+
+```
+bash ~/.claude/skills/print-check/scripts/run.sh STLs --report reports/print-check.html
+bash ~/.claude/skills/print-check/scripts/run.sh --list-orca-presets
+```
+
+Settings, including the Orca printer, process and filament presets, go in a
+`.print-check.json` in the project root. The first run creates a virtual
+environment outside the skill directory (`%LOCALAPPDATA%\print-check\venv` on
+Windows) and installs trimesh, shapely, rtree, scipy and networkx, so nothing
+is added to the global Python.
+
 ## Install
 
 Run the installer for your platform from the repository root:

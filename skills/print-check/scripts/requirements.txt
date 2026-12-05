@@ -1,0 +1,6 @@
+trimesh>=4.4,<6
+shapely>=2.0
+rtree>=1.2
+numpy>=1.26
+scipy>=1.11
+networkx>=3.2
